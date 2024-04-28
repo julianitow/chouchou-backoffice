@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import ArticleSelector from './components/Article/ArticleSelector.vue';
-import ArticleEditor from './components/Article/ArticleEditor.vue';
+import ArticleView from './components/Article/ArticleView.vue';
 import NavBar from './components/Navbar/Navigation-bar.vue';
 import Home from './components/Home/Home-view.vue';
 
@@ -12,8 +11,27 @@ import Home from './components/Home/Home-view.vue';
   </header>
   <main>
     <Home v-if="currentActivity === Activity.HOME"></Home>
-    <ArticleSelector v-if="currentActivity === Activity.ARTICLE"/>
+    <ArticleView @creator-mode-enabled="creatorModeHandler" v-if="currentActivity === Activity.ARTICLE"/>
   </main>
+
+  <div class="modal" :class="showModal ? 'is-active' : undefined">
+    <div class="modal-background"></div>
+    <div class="modal-card">
+      <header class="modal-card-head">
+        <p class="modal-card-title">Attention</p>
+        <button class="delete" aria-label="close"></button>
+      </header>
+      <section class="modal-card-body">
+        Des modifications sont en cours, êtes-vous sûr de vouloir quitter le mode édition ? 
+      </section>
+      <footer class="modal-card-foot">
+        <div class="buttons">
+          <button class="button is-success">Save changes</button>
+          <button class="button" @click="showModal = false">Cancel</button>
+        </div>
+      </footer>
+    </div>
+  </div>
 </template>
 
 <style scoped>
@@ -33,11 +51,20 @@ export default defineComponent({
   data() {
     return {
       currentActivity: Activity.HOME,
+      creatorMode: false,
+      showModal: false,
     }
   },
   methods: {
     switchActivity(activity: Activity): void {
+      if (this.creatorMode) {
+        this.showModal = true;
+        return;
+      }
       this.currentActivity = activity;
+    },
+    creatorModeHandler(enabled: boolean): void {
+      this.creatorMode = enabled;
     }
   }
 });
