@@ -4,6 +4,7 @@ export interface IArticle {
     keywords: string[];
     author: string;
     content: string;
+    image?: URL;
     createdAt?: Date;
     updatedAt?: Date;
 }

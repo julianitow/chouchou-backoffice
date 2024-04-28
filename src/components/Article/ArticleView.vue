@@ -21,7 +21,7 @@
 import ArticleSelector from './ArticleSelector.vue';
 import ArticleEditor from './ArticleEditor.vue';
 
-import { defineComponent, ref } from 'vue';
+import { defineComponent } from 'vue';
 
 export default defineComponent({
     created() {
@@ -43,7 +43,6 @@ export default defineComponent({
             }
         },
         switchToCreatorMode() {
-            console.log('SWITCH TO CREATOR MODE')
             this.creatorMode = true;
             this.$emit('creatorModeEnabled', true);
         }
