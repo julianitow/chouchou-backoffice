@@ -24,7 +24,7 @@
         <label for="title">Titre</label>
         <input id="title" class="input form-elem" v-model="article.title" placeholder="Titre de l'article">
         <label for="keywords">Mots-clefs</label>
-        <input id="keywords" class="input form-elem" v-model="article.title" placeholder="Sous la forme: penal,droit... j'y connais rien.">
+        <input id="keywords" class="input form-elem" v-model="article.keywords" placeholder="Sous la forme: penal,droit... j'y connais rien.">
         <QuillEditor v-model:content="article.content" content-type="html" theme="snow" toolbar="full"/>
         <div class="buttons">
             <button class="button form-elem" @click="showPreview = true">Show preview</button>
@@ -42,11 +42,15 @@
 </style>
 <script lang="ts">
 import type { IArticle } from '@/interfaces/IArticle';
-import { defineComponent, ref } from 'vue';
+import { defineComponent } from 'vue';
 import { QuillEditor } from '@vueup/vue-quill'
 import '@vueup/vue-quill/dist/vue-quill.snow.css';
+import { _ArticleService } from '@/services';
 
 export default defineComponent({
+    props: {
+        articleToEdit: Object,
+    },
     components: {
         QuillEditor,
     },
@@ -60,11 +64,37 @@ export default defineComponent({
         return {
             article,
             showPreview: false,
+            editMode: false,
+        }
+    },
+    mounted() {
+        if (this.articleToEdit) {
+            if (this.articleToEdit.id) {
+                this.editMode = true;
+                this.article = this.articleToEdit as IArticle;
+            }
         }
     },
     methods: {
-        save(): void {
-            console.log(this.article);
+        validateArticle(): boolean {
+            return this.article.title !== '' && this.article.content !== '' && this.article.keywords.length > 0;
+        },
+        async save(): Promise<void> {
+            if (this.validateArticle()) {
+                if (typeof this.article.keywords === 'string') {
+                    const keywords = (this.article.keywords as unknown as string).split(',');
+                    this.article.keywords = keywords;
+                }
+                if (this.editMode) {
+                    _ArticleService.update(this.article);
+                    return;
+                }
+                this.editMode = true;
+                const res = await _ArticleService.create(this.article);
+                res !== undefined ? this.article.id = res.id : undefined;
+                return;
+            }
+            console.error('INVALID ARTICLE');
         },
     }
 })

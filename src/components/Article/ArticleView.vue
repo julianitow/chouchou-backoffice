@@ -11,9 +11,9 @@
             <a class="button is-primary" @click="switchToCreatorMode">
                 <strong>Nouvel article</strong>
             </a>
-            <ArticleSelector v-if="!creatorMode"/>
+            <ArticleSelector @article-selected="editArticle" v-if="!creatorMode"/>
         </div>
-        <ArticleEditor v-if="creatorMode" />
+        <ArticleEditor :article-to-edit="articleToEdit" v-if="creatorMode" />
     </div>
 </template>
 
@@ -22,6 +22,7 @@ import ArticleSelector from './ArticleSelector.vue';
 import ArticleEditor from './ArticleEditor.vue';
 
 import { defineComponent } from 'vue';
+import type { IArticle } from '@/interfaces/IArticle';
 
 export default defineComponent({
     created() {
@@ -34,6 +35,7 @@ export default defineComponent({
     data() {
         return {
             creatorMode: false,
+            articleToEdit: {},
         }
     },
     methods: {
@@ -41,6 +43,10 @@ export default defineComponent({
             if (this.creatorMode) {
                 event.preventDefault();
             }
+        },
+        editArticle(article: IArticle) {
+            this.articleToEdit = article;
+            this.switchToCreatorMode();
         },
         switchToCreatorMode() {
             this.creatorMode = true;

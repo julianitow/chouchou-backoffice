@@ -9,6 +9,32 @@ class ArticleService {
 
     }
 
+    async update(article: IArticle): Promise<void> {
+        const url = `${this.basePath}${this.path}/edit`;
+        try {
+            (await axios.patch<IArticle[]>(url, article, {
+                headers: {
+                    'content-type': 'application/json',
+                  },
+            }));
+        } catch(err) {
+            console.error(err);
+        }
+    }
+
+    async create(article: IArticle): Promise<IArticle | undefined> {
+        const url = `${this.basePath}${this.path}/create`;
+        try {
+            return (await axios.post<IArticle>(url, article, {
+                headers: {
+                    'content-type': 'application/json',
+                  },
+            })).data;
+        } catch(err) {
+            console.error(err);
+        }
+    }
+
     async fetchAll(): Promise<IArticle[]> {
         const url = `${this.basePath}${this.path}/all`;
         try {
