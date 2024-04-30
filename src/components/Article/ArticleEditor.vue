@@ -1,6 +1,8 @@
 <template>
     <div class="view-name">
-        <h1>Ajouter un article</h1>
+        <div class="buttons">
+            <button class="button is-danger form-elem" @click="$emit('closed')">CLOSE WITHOUT SAVING</button>
+        </div>
     </div>
     <div class="modal" :class="showPreview ? 'is-active' : undefined">
         <div class="modal-background"></div>
@@ -22,10 +24,10 @@
     </div>
     <div class="form">
         <label for="title">Titre</label>
-        <input id="title" class="input form-elem" v-model="article.title" placeholder="Titre de l'article">
+        <input @change="edited = true" id="title" class="input form-elem" v-model="article.title" placeholder="Titre de l'article">
         <label for="keywords">Mots-clefs</label>
-        <input id="keywords" class="input form-elem" v-model="article.keywords" placeholder="Sous la forme: penal,droit... j'y connais rien.">
-        <QuillEditor v-model:content="article.content" content-type="html" theme="snow" toolbar="full"/>
+        <input @change="edited = true" id="keywords" class="input form-elem" v-model="article.keywords" placeholder="Sous la forme: penal,droit... j'y connais rien.">
+        <QuillEditor @update:content="edited = true" v-model:content="article.content" content-type="html" theme="snow" toolbar="full"/>
         <div class="buttons">
             <button class="button form-elem" @click="showPreview = true">Show preview</button>
             <button class="button is-primary form-elem" @click="save">Save</button>
@@ -47,7 +49,14 @@ import { QuillEditor } from '@vueup/vue-quill'
 import '@vueup/vue-quill/dist/vue-quill.snow.css';
 import { _ArticleService } from '@/services';
 
+/**
+ * TODO:
+ * MAYBE LATER FOUND A BETTER SOLUTION TO THE EDITED STATUS THAN USING A SIMPLE BOOLEAN
+ * WITH CHANGES EVENTS
+ */
+
 export default defineComponent({
+    emits: ['closed'],
     props: {
         articleToEdit: Object,
     },
@@ -65,6 +74,7 @@ export default defineComponent({
             article,
             showPreview: false,
             editMode: false,
+            edited: false,
         }
     },
     mounted() {
@@ -79,7 +89,12 @@ export default defineComponent({
         validateArticle(): boolean {
             return this.article.title !== '' && this.article.content !== '' && this.article.keywords.length > 0;
         },
-        async save(): Promise<void> {
+        editing() {
+            return this.edited;
+        },
+        async save(): Promise<boolean> {
+            console.log(this.edited);
+            if (!this.edited) return true;
             if (this.validateArticle()) {
                 if (typeof this.article.keywords === 'string') {
                     const keywords = (this.article.keywords as unknown as string).split(',');
@@ -87,15 +102,16 @@ export default defineComponent({
                 }
                 if (this.editMode) {
                     _ArticleService.update(this.article);
-                    return;
+                    return true;
                 }
                 this.editMode = true;
                 const res = await _ArticleService.create(this.article);
                 res !== undefined ? this.article.id = res.id : undefined;
                 this.editMode = false;
-                return;
+                return true;
             }
             console.error('INVALID ARTICLE');
+            return false;
         },
     }
 })

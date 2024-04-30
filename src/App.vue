@@ -67,7 +67,7 @@ export default defineComponent({
     async saveChangesAction() {
       if (this.currentActivity === Activity.ARTICLE) {
         if (articleView.value) {
-          await (articleView.value as any).save();
+          if(!await (articleView.value as any).save()) return;
           this.showModal = false;
           this.creatorMode = false;
           const awaitedAction = this.actionsStack.pop();
@@ -77,9 +77,14 @@ export default defineComponent({
     },
     switchActivity(activity: Activity): void {
       if (this.creatorMode) {
-        this.actionsStack.push({function: this.switchActivity, args: [activity]});
-        this.showModal = true;
-        return;
+        if (articleView.value) {
+          console.log((articleView.value as any).editing());
+          if ((articleView.value as any).editing()) {
+            this.actionsStack.push({function: this.switchActivity, args: [activity]});
+            this.showModal = true;
+            return;
+          }
+        }
       }
       this.currentActivity = activity;
     },

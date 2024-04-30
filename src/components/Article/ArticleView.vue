@@ -1,12 +1,14 @@
 <template>
     <div>
         <div v-if="!creatorMode">
-            <a class="button is-primary" @click="switchToCreatorMode">
+            <div class="buttons">
+                <a class="button is-primary" @click="switchToCreatorMode">
                 <strong>Nouvel article</strong>
             </a>
+            </div>
             <ArticleSelector @article-selected="editArticle" v-if="!creatorMode"/>
         </div>
-        <ArticleEditor :ref="(e) => {editor = e}" :article-to-edit="articleToEdit" v-if="creatorMode" />
+        <ArticleEditor @closed="switchToCreatorMode(false)" :ref="(e) => {editor = e}" :article-to-edit="articleToEdit" v-if="creatorMode" />
     </div>
 </template>
 
@@ -40,24 +42,33 @@ export default defineComponent({
         }
     },
     methods: {
-        async save() {
-            if (!editor.value) return;
-            await (editor.value as any).save();
+        async save(): Promise<boolean> {
+            if (!editor.value) return false; // TODO Hmmm not sure about that.
+            if (!await (editor.value as any).save()) return false;
             if (this.articleToEdit) this.articleToEdit = {};
             this.creatorMode = false;
+            return true;
+        },
+        editing(): boolean {
+            if (!editor.value) return false;
+            return (editor.value as any).editing();
         },
         preventRefresh(event: Event) {
             if (this.creatorMode) {
-                event.preventDefault();
+                if (editor.value) {
+                    if ((editor.value as any).edited) {
+                        event.preventDefault();
+                    }
+                }
             }
         },
         editArticle(article: IArticle) {
             this.articleToEdit = article;
             this.switchToCreatorMode();
         },
-        switchToCreatorMode() {
-            this.creatorMode = true;
-            this.$emit('creatorModeEnabled', true);
+        switchToCreatorMode(enabled: boolean = true) {
+            this.creatorMode = enabled;
+            this.$emit('creatorModeEnabled', enabled);
         }
     }
 });
