@@ -11,7 +11,7 @@ import Home from './components/Home/Home-view.vue';
   </header>
   <main>
     <Home v-if="currentActivity === Activity.HOME"></Home>
-    <ArticleView @creator-mode-enabled="creatorModeHandler" v-if="currentActivity === Activity.ARTICLE"/>
+    <ArticleView ref="articleView" @creator-mode-enabled="creatorModeHandler" v-show="currentActivity === Activity.ARTICLE"/>
   </main>
 
   <div class="modal" :class="showModal ? 'is-active' : undefined">
@@ -19,14 +19,14 @@ import Home from './components/Home/Home-view.vue';
     <div class="modal-card">
       <header class="modal-card-head">
         <p class="modal-card-title">Attention</p>
-        <button class="delete" aria-label="close"></button>
+        <button class="delete" aria-label="close" @click="showModal = false"></button>
       </header>
       <section class="modal-card-body">
         Des modifications sont en cours, êtes-vous sûr de vouloir quitter le mode édition ? 
       </section>
       <footer class="modal-card-foot">
         <div class="buttons">
-          <button class="button is-success">Save changes</button>
+          <button class="button is-success" @click="saveChangesAction">Save changes</button>
           <button class="button" @click="showModal = false">Cancel</button>
         </div>
       </footer>
@@ -44,20 +44,40 @@ main {
 }
 </style>
 <script lang="ts">
-import { defineComponent } from 'vue';
+import { defineComponent, ref } from 'vue';
 import { Activity } from './enums';
 
+const articleView = ref(null);
+
 export default defineComponent({
+  emits: ['saveWarning'],
   data() {
+    /**
+     * NOT SURE ABOUT THIS IDEA BUT WE'LL GIVE IT A TRY
+     */
+    const actionsStack: { function: Function, args: any[]}[] = [];
     return {
       currentActivity: Activity.HOME,
       creatorMode: false,
       showModal: false,
+      actionsStack,
     }
   },
   methods: {
+    async saveChangesAction() {
+      if (this.currentActivity === Activity.ARTICLE) {
+        if (articleView.value) {
+          await (articleView.value as any).save();
+          this.showModal = false;
+          this.creatorMode = false;
+          const awaitedAction = this.actionsStack.pop();
+          awaitedAction?.function(...awaitedAction.args);
+        }
+      }
+    },
     switchActivity(activity: Activity): void {
       if (this.creatorMode) {
+        this.actionsStack.push({function: this.switchActivity, args: [activity]});
         this.showModal = true;
         return;
       }

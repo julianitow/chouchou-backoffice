@@ -1,11 +1,4 @@
 <template>
-    <div class="modal">
-        <div class="modal-background"></div>
-        <div class="modal-content">
-            <!-- Any other Bulma elements you want -->
-        </div>
-        <button class="modal-close is-large" aria-label="close"></button>
-    </div>
     <div>
         <div v-if="!creatorMode">
             <a class="button is-primary" @click="switchToCreatorMode">
@@ -13,7 +6,7 @@
             </a>
             <ArticleSelector @article-selected="editArticle" v-if="!creatorMode"/>
         </div>
-        <ArticleEditor :article-to-edit="articleToEdit" v-if="creatorMode" />
+        <ArticleEditor :ref="(e) => {editor = e}" :article-to-edit="articleToEdit" v-if="creatorMode" />
     </div>
 </template>
 
@@ -21,10 +14,13 @@
 import ArticleSelector from './ArticleSelector.vue';
 import ArticleEditor from './ArticleEditor.vue';
 
-import { defineComponent } from 'vue';
+import { defineComponent, ref } from 'vue';
 import type { IArticle } from '@/interfaces/IArticle';
 
+let editor = ref();
+
 export default defineComponent({
+    emits: ['articleSelected', 'creatorModeEnabled'],
     created() {
         window.addEventListener('beforeunload', this.preventRefresh);
     },
@@ -38,7 +34,18 @@ export default defineComponent({
             articleToEdit: {},
         }
     },
+    setup() {
+        return {
+            editor
+        }
+    },
     methods: {
+        async save() {
+            if (!editor.value) return;
+            await (editor.value as any).save();
+            if (this.articleToEdit) this.articleToEdit = {};
+            this.creatorMode = false;
+        },
         preventRefresh(event: Event) {
             if (this.creatorMode) {
                 event.preventDefault();

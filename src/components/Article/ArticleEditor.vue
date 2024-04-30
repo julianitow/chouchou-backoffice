@@ -92,6 +92,7 @@ export default defineComponent({
                 this.editMode = true;
                 const res = await _ArticleService.create(this.article);
                 res !== undefined ? this.article.id = res.id : undefined;
+                this.editMode = false;
                 return;
             }
             console.error('INVALID ARTICLE');

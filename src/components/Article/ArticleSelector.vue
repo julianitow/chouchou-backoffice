@@ -22,6 +22,7 @@ import { _ArticleService } from '@/services';
 import { type IArticle } from '@/interfaces/IArticle';
 
 export default defineComponent({
+    emits: ['articleSelected'],
     data() {
         return {
             articles: ref<IArticle[]>([]),
