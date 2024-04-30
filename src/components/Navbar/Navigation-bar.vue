@@ -9,21 +9,21 @@
 
             </a>
 
-            <a role="button" class="navbar-burger" aria-label="menu" aria-expanded="false" data-target="mainNavbar">
-            <span aria-hidden="true"></span>
-            <span aria-hidden="true"></span>
-            <span aria-hidden="true"></span>
-            <span aria-hidden="true"></span>
+            <a @click="activateMobileMenu" role="button" class="navbar-burger" aria-label="menu" aria-expanded="true" data-target="mainNavbar">
+                <span aria-hidden="true" disabled ></span>
+                <span aria-hidden="true"></span>
+                <span aria-hidden="true"></span>
+                <span aria-hidden="true"></span>
             </a>
         </div>
 
         <div id="mainNavbar" class="navbar-menu">
             <div class="navbar-start">
-            <a class="navbar-item" @click="$emit('switchActivity', ActivityEnum.HOME)">
+            <a class="navbar-item" @click="switchToActivity(ActivityEnum.HOME)">
                 Accueil
             </a>
 
-            <a class="navbar-item" @click="$emit('switchActivity', ActivityEnum.ARTICLE)">
+            <a class="navbar-item" @click="switchToActivity(ActivityEnum.ARTICLE)">
                 Articles
             </a>
 
@@ -69,9 +69,18 @@ export default defineComponent({
             ActivityEnum: Activity,
         }
     },
+    mounted() {
+        
+    },
     methods: {
         switchToActivity(activity: Activity): void {
-            localStorage.currentActivity = activity;
+            this.$emit('switchActivity', activity);
+            this.activateMobileMenu();
+        },
+        activateMobileMenu(): void {
+            const src = document.getElementsByClassName('navbar-menu')[0];
+            if (!src) return;
+            src.classList.contains('is-active') ? src.classList.remove('is-active') : src.classList.add('is-active');
         }
     },
     created() {

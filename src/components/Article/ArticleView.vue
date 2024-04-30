@@ -2,7 +2,7 @@
     <div>
         <div v-if="!creatorMode">
             <div class="buttons">
-                <a class="button is-primary" @click="switchToCreatorMode">
+                <a class="button is-primary" @click="switchToCreatorMode(true)">
                 <strong>Nouvel article</strong>
             </a>
             </div>

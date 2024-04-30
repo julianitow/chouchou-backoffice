@@ -6,30 +6,35 @@ import Home from './components/Home/Home-view.vue';
 </script>
 
 <template>
-  <header class="header">
-    <NavBar @switch-activity="switchActivity"></NavBar>
-  </header>
-  <main>
-    <Home v-if="currentActivity === Activity.HOME"></Home>
-    <ArticleView ref="articleView" @creator-mode-enabled="creatorModeHandler" v-show="currentActivity === Activity.ARTICLE"/>
-  </main>
+  <div v-if="false">
 
-  <div class="modal" :class="showModal ? 'is-active' : undefined">
-    <div class="modal-background"></div>
-    <div class="modal-card">
-      <header class="modal-card-head">
-        <p class="modal-card-title">Attention</p>
-        <button class="delete" aria-label="close" @click="showModal = false"></button>
-      </header>
-      <section class="modal-card-body">
-        Des modifications sont en cours, êtes-vous sûr de vouloir quitter le mode édition ? 
-      </section>
-      <footer class="modal-card-foot">
-        <div class="buttons">
-          <button class="button is-success" @click="saveChangesAction">Save changes</button>
-          <button class="button" @click="showModal = false">Cancel</button>
-        </div>
-      </footer>
+  </div>
+  <div v-else>
+    <header class="header">
+      <NavBar @switch-activity="switchActivity"></NavBar>
+    </header>
+    <main>
+      <Home v-if="currentActivity === Activity.HOME"></Home>
+      <ArticleView ref="articleView" @creator-mode-enabled="creatorModeHandler" v-show="currentActivity === Activity.ARTICLE"/>
+    </main>
+
+    <div class="modal" :class="showModal ? 'is-active' : undefined">
+      <div class="modal-background"></div>
+      <div class="modal-card">
+        <header class="modal-card-head">
+          <p class="modal-card-title">Attention</p>
+          <button class="delete" aria-label="close" @click="showModal = false"></button>
+        </header>
+        <section class="modal-card-body">
+          Des modifications sont en cours, êtes-vous sûr de vouloir quitter le mode édition ? 
+        </section>
+        <footer class="modal-card-foot">
+          <div class="buttons">
+            <button class="button is-success" @click="saveChangesAction">Save changes</button>
+            <button class="button" @click="showModal = false">Cancel</button>
+          </div>
+        </footer>
+      </div>
     </div>
   </div>
 </template>
