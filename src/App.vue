@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Login from './components/Login/Login.vue';
 import ArticleView from './components/Article/ArticleView.vue';
 import NavBar from './components/Navbar/Navigation-bar.vue';
 import Home from './components/Home/Home-view.vue';
@@ -6,8 +7,8 @@ import Home from './components/Home/Home-view.vue';
 </script>
 
 <template>
-  <div v-if="false">
-
+  <div v-if="!isValidToken()">
+    <Login />
   </div>
   <div v-else>
     <header class="header">
@@ -58,17 +59,25 @@ export default defineComponent({
   emits: ['saveWarning'],
   data() {
     /**
-     * NOT SURE ABOUT THIS IDEA BUT WE'LL GIVE IT A TRY
+     * NOT SURE ABOUT THIS IDEA BUT WE'LL GIVE IT A SHOT
      */
     const actionsStack: { function: Function, args: any[]}[] = [];
+    let token = null;
+    if (localStorage.getItem('token')) {
+      token = localStorage.getItem('token');
+    }
     return {
       currentActivity: Activity.HOME,
       creatorMode: false,
       showModal: false,
       actionsStack,
+      token,
     }
   },
   methods: {
+    isValidToken(): boolean {
+      return true;
+    },
     async saveChangesAction() {
       if (this.currentActivity === Activity.ARTICLE) {
         if (articleView.value) {
@@ -83,7 +92,6 @@ export default defineComponent({
     switchActivity(activity: Activity): void {
       if (this.creatorMode) {
         if (articleView.value) {
-          console.log((articleView.value as any).editing());
           if ((articleView.value as any).editing()) {
             this.actionsStack.push({function: this.switchActivity, args: [activity]});
             this.showModal = true;
