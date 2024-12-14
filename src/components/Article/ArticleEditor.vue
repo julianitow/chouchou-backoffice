@@ -85,7 +85,6 @@ import { defineComponent } from "vue";
 import { QuillEditor } from "@vueup/vue-quill";
 import "@vueup/vue-quill/dist/vue-quill.snow.css";
 import { _ArticleService } from "@/services";
-import type { IFile } from "@/interfaces/IFile";
 
 /**
  * TODO:
@@ -103,13 +102,16 @@ export default defineComponent({
   },
   data() {
     const fileReader = new FileReader();
-    let imageContent: Uint8Array = new Uint8Array();
+    let imageContent = '';
     let article: IArticle = {
       title: "",
       keywords: [],
       author: "DEFAULT",
       content: "",
-      image: undefined,
+      image: {
+        name: '',
+        content: '',
+      },
     };
     return {
       article,
@@ -134,7 +136,7 @@ export default defineComponent({
             this.fileReader.readAsArrayBuffer(file);
             this.article.image = {
               name: file.name,
-              content: this.imageContent,
+              content: '',
             };
           }
         }
@@ -168,8 +170,10 @@ export default defineComponent({
           throw new Error("Invalid fileReader");
         }
         const buff = target.result as ArrayBuffer;
-        const arr = new Uint8Array(buff);
-        this.imageContent = arr;
+        const arr = new Uint8Array(buff).reduce((data, byte) => data + String.fromCharCode(byte), '');
+        const base64String = btoa(arr); // Encodage en Base64
+        const payload = base64String;
+        this.article.image.content = payload;
       };
     },
     async save(): Promise<boolean | undefined> {
@@ -181,13 +185,14 @@ export default defineComponent({
           );
           this.article.keywords = keywords;
         }
-        if (this.imageUploaded && this.imageContent.length === 0) {
+        if (this.imageUploaded && this.article.image.content.length === 0) {
           this.fileReader.onloadend = () => {
             this.save();
           };
           return;
         }
         if (this.editMode) {
+          console.log(this.article)
           _ArticleService.update(this.article);
           return true;
         }
