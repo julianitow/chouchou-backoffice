@@ -16,7 +16,8 @@ import Home from './components/Home/Home-view.vue';
     </header>
     <main>
       <Home v-if="currentActivity === Activity.HOME"></Home>
-      <ArticleView ref="articleView" @creator-mode-enabled="creatorModeHandler" v-show="currentActivity === Activity.ARTICLE"/>
+      <ArticleView ref="articleView" @creator-mode-enabled="creatorModeHandler"
+        v-show="currentActivity === Activity.ARTICLE" />
     </main>
 
     <div class="modal" :class="showModal ? 'is-active' : undefined">
@@ -27,7 +28,7 @@ import Home from './components/Home/Home-view.vue';
           <button class="delete" aria-label="close" @click="showModal = false"></button>
         </header>
         <section class="modal-card-body">
-          Des modifications sont en cours, êtes-vous sûr de vouloir quitter le mode édition ? 
+          Des modifications sont en cours, êtes-vous sûr de vouloir quitter le mode édition ?
         </section>
         <footer class="modal-card-foot">
           <div class="buttons">
@@ -61,7 +62,7 @@ export default defineComponent({
     /**
      * NOT SURE ABOUT THIS IDEA BUT WE'LL GIVE IT A SHOT
      */
-    const actionsStack: { function: Function, args: any[]}[] = [];
+    const actionsStack: { function: Function, args: any[] }[] = [];
     let token = null;
     if (localStorage.getItem('token')) {
       token = localStorage.getItem('token');
@@ -76,12 +77,15 @@ export default defineComponent({
   },
   methods: {
     isValidToken(): boolean {
-      return true;
+      if (localStorage.getItem('token')) {
+        return true;
+      }
+      return false;
     },
     async saveChangesAction() {
       if (this.currentActivity === Activity.ARTICLE) {
         if (articleView.value) {
-          if(!await (articleView.value as any).save()) return;
+          if (!await (articleView.value as any).save()) return;
           this.showModal = false;
           this.creatorMode = false;
           const awaitedAction = this.actionsStack.pop();
@@ -93,7 +97,7 @@ export default defineComponent({
       if (this.creatorMode) {
         if (articleView.value) {
           if ((articleView.value as any).editing()) {
-            this.actionsStack.push({function: this.switchActivity, args: [activity]});
+            this.actionsStack.push({ function: this.switchActivity, args: [activity] });
             this.showModal = true;
             return;
           }
