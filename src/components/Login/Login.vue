@@ -125,6 +125,7 @@ export default defineComponent({
       event.preventDefault();
       if (this.username === '' || this.password === '') {
         this.authError = 'Veuillez saisir tous les champs';
+        return;
       }
       try {
         const token = await _UserService.login(this.username, this.password);
