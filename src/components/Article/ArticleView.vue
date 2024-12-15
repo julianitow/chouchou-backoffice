@@ -8,16 +8,10 @@
       </div>
       <ArticleSelector @article-selected="editArticle" v-if="!creatorMode" />
     </div>
-    <ArticleEditor
-      @closed="switchToCreatorMode(false)"
-      :ref="
-        (e) => {
-          editor = e;
-        }
-      "
-      :article-to-edit="articleToEdit"
-      v-if="creatorMode"
-    />
+    <ArticleEditor @closed="switchToCreatorMode(false)" :ref="(e) => {
+        editor = e;
+      }
+      " :article-to-edit="articleToEdit" v-if="creatorMode" />
   </div>
 </template>
 
@@ -75,7 +69,7 @@ export default defineComponent({
       this.articleToEdit = article;
       this.switchToCreatorMode(true, false);
     },
-    switchToCreatorMode(enabled: boolean = true, newArticle: boolean) {
+    switchToCreatorMode(enabled: boolean = true, newArticle: boolean = false) {
       this.creatorMode = enabled;
       if (newArticle && this.articleToEdit) {
         this.articleToEdit = {};
