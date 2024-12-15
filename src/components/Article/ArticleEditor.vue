@@ -36,7 +36,7 @@
       toolbar="full" />
     <div class="buttons">
       <label for="articleImageInput" class="button">
-        <a v-if="article.image"> {{ article.image.name }}</a>
+        <a v-if="article.image.name.length > 0"> {{ article.image.name }}</a>
         <a v-else>Ajouter une illustration</a>
       </label>
       <input type="file" @change="
