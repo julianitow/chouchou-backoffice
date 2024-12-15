@@ -8,6 +8,7 @@ export interface IArticle {
   author: string;
   content: string;
   image: IFile;
+  imageBlob?: string;
   createdAt?: Date;
   updatedAt?: Date;
 }

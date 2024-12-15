@@ -2,7 +2,7 @@
   <div class="grid" v-if="ready">
     <div class="box" v-for="a in articles" :key="a.id" @click="$emit('articleSelected', a)">
       <div class="image">
-        <img :src="a.image.content as string" alt="Illustration" />
+        <img :src="a.imageBlob as string" alt="Illustration" />
       </div>
       <p class="title is-5">{{ a.title }}</p>
       <p class="summary">{{ a.summary }}</p>
@@ -92,7 +92,7 @@ export default defineComponent({
     async fetchArticles(): Promise<void> {
       this.articles = await _ArticleService.fetchAll();
       for (const a of this.articles) {
-        a.image.content = this.toImage(a.image);
+        a.imageBlob = this.toImage(a.image);
       }
       this.ready = true;
     },
