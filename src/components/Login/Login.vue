@@ -3,7 +3,10 @@
     <div class="form">
       <img src="/logo.svg" alt="Logo" class="logo" />
       <a>LOGIN</a><br>
-      <form>
+      <div v-if="authError !== ''" class="error-message">
+        {{ authError }}
+      </div>
+      <form @submit.prevent="submit">
         <input placeholder="username" v-model="username" /><br>
         <input placeholder="password" v-model="password" type="password" @submit="submit" /><br>
         <button @click="submit">se connecter</button>
@@ -24,6 +27,17 @@
   /* Prend toute la hauteur de la fenêtre */
   background-color: #f5f5f5;
   /* Couleur de fond optionnelle */
+}
+
+.error-message {
+  color: red;
+  font-size: 0.9em;
+  margin-bottom: 15px;
+  text-align: center;
+  background-color: #ffe6e6;
+  padding: 10px;
+  border: 1px solid #ffcccc;
+  border-radius: 4px;
 }
 
 /* Conteneur du formulaire */
@@ -96,6 +110,7 @@ export default defineComponent({
     return {
       username: "",
       password: "",
+      authError: '',
     }
   },
   mounted() {
@@ -108,11 +123,16 @@ export default defineComponent({
   methods: {
     async submit(event: Event): Promise<void> {
       event.preventDefault();
+      if (this.username === '' || this.password === '') {
+        this.authError = 'Veuillez saisir tous les champs';
+      }
       try {
         const token = await _UserService.login(this.username, this.password);
         if (token) {
           localStorage.setItem('token', token);
           window.location.reload();
+        } else {
+          this.authError = 'Identifiants invalides';
         }
       } catch (err) {
         throw err;
