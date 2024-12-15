@@ -11,11 +11,7 @@
     <div class="modal-card">
       <header class="modal-card-head">
         <p class="modal-card-title">Preview du contenu de l'article</p>
-        <button
-          class="delete"
-          aria-label="close"
-          @click="showPreview = false"
-        ></button>
+        <button class="delete" aria-label="close" @click="showPreview = false"></button>
       </header>
       <section class="modal-card-body" v-html="article.content"></section>
       <footer class="modal-card-foot">
@@ -28,42 +24,25 @@
   </div>
   <div class="form">
     <label for="title">Titre</label>
-    <input
-      @change="edited = true"
-      id="title"
-      class="input form-elem"
-      v-model="article.title"
-      placeholder="Titre de l'article"
-    />
-    <label for="keywords">Mots-clefs</label>
-    <input
-      @change="edited = true"
-      id="keywords"
-      class="input form-elem"
-      v-model="article.keywords"
-      placeholder="Sous la forme: penal,droit... j'y connais rien."
-    />
-    <QuillEditor
-      @update:content="edited = true"
-      v-model:content="article.content"
-      content-type="html"
-      theme="snow"
-      toolbar="full"
-    />
+    <input @change="edited = true" id="title" class="input form-elem" v-model="article.title"
+      placeholder="Titre de l'article" />
+    <label for="summary">Résumé</label>
+    <input @change="edited = true" id="summary" class="input form-elem" v-model="article.summary"
+      placeholder="Résumé de l'article" />
+    <label for="keywords">Keywords</label>
+    <input @change="edited = true" id="keywords" class="input form-elem" v-model="article.keywords"
+      placeholder="Sous la forme: penal,droit... j'y connais rien." />
+    <QuillEditor @update:content="edited = true" v-model:content="article.content" content-type="html" theme="snow"
+      toolbar="full" />
     <div class="buttons">
       <label for="articleImageInput" class="button">
         <a v-if="article.image"> {{ article.image.name }}</a>
         <a v-else>Ajouter une illustration</a>
       </label>
-      <input
-        type="file"
-        @change="
-          edited = true;
-          imageUploaded = true;
-        "
-        id="articleImageInput"
-        hidden
-      />
+      <input type="file" @change="
+        edited = true;
+      imageUploaded = true;
+      " id="articleImageInput" hidden />
       <button class="button form-elem" @click="showPreview = true">
         Show preview
       </button>
@@ -75,6 +54,7 @@
 .view-name {
   margin-bottom: 20px;
 }
+
 .form-elem {
   margin: 10px;
 }
@@ -101,13 +81,13 @@ export default defineComponent({
     QuillEditor,
   },
   data() {
-    const fileReader = new FileReader();
-    let imageContent = '';
+    let file: File = {} as File;
     let article: IArticle = {
-      title: "",
+      title: '',
+      summary: '',
       keywords: [],
-      author: "DEFAULT",
-      content: "",
+      author: 'DEFAULT',
+      content: '',
       image: {
         name: '',
         content: '',
@@ -115,27 +95,24 @@ export default defineComponent({
     };
     return {
       article,
-      fileReader,
       showPreview: false,
       editMode: false,
       edited: false,
       imageUploaded: false,
-      imageContent,
+      file,
     };
   },
   mounted() {
-    this.initReader();
     const fileInput = document.getElementById(
       "articleImageInput"
     ) as HTMLInputElement;
     fileInput.addEventListener("change", () => {
       if (fileInput.files) {
         if (fileInput.files.length > 0) {
-          const file = fileInput.files.item(0);
-          if (file) {
-            this.fileReader.readAsArrayBuffer(file);
+          if (fileInput.files.item(0) !== null) {
+            this.file = fileInput.files.item(0) as File;
             this.article.image = {
-              name: file.name,
+              name: this.file.name,
               content: '',
             };
           }
@@ -160,22 +137,6 @@ export default defineComponent({
     editing() {
       return this.edited;
     },
-    initReader() {
-      this.fileReader.onerror = (e) => {
-        console.error(e);
-      };
-      this.fileReader.onload = (e) => {
-        const target = e.target;
-        if (!target) {
-          throw new Error("Invalid fileReader");
-        }
-        const buff = target.result as ArrayBuffer;
-        const arr = new Uint8Array(buff).reduce((data, byte) => data + String.fromCharCode(byte), '');
-        const base64String = btoa(arr); // Encodage en Base64
-        const payload = base64String;
-        this.article.image.content = payload;
-      };
-    },
     async save(): Promise<boolean | undefined> {
       if (!this.edited) return true;
       if (this.validateArticle()) {
@@ -185,11 +146,10 @@ export default defineComponent({
           );
           this.article.keywords = keywords;
         }
-        if (this.imageUploaded && this.article.image.content.length === 0) {
-          this.fileReader.onloadend = () => {
-            this.save();
-          };
-          return;
+        if (this.imageUploaded && this.file !== null) {
+          const buff = await this.file.arrayBuffer();
+          const arr = new Uint8Array(buff);
+          this.article.image.content = Array.from(arr);
         }
         if (this.editMode) {
           console.log(this.article)

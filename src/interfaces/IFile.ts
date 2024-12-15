@@ -1,4 +1,4 @@
 export interface IFile {
-    name: string;
-    content: string;
+  name: string;
+  content: string | ArrayBuffer | number[];
 }

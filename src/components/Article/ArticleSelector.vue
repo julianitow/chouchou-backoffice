@@ -1,37 +1,100 @@
 <template>
-  <div class="grid">
-    <div class="cell" v-for="a in articles" :key="a.id">
-      <div class="box" @click="$emit('articleSelected', a)">
-        <p class="title is-5">{{ a.title }}</p>
-        <p class="subtitle">{{ a.author }}</p>
+  <div class="grid" v-if="ready">
+    <div class="box" v-for="a in articles" :key="a.id" @click="$emit('articleSelected', a)">
+      <div class="image">
+        <img :src="a.image.content as string" alt="Illustration" />
       </div>
+      <p class="title is-5">{{ a.title }}</p>
+      <p class="summary">{{ a.summary }}</p>
+      <p class="subtitle">{{ a.author }}</p>
     </div>
   </div>
+  <div v-else>
+    LOADING...
+  </div>
 </template>
-<style lang="css" scoped>
-.article {
-  margin: 10px;
+<style scoped>
+.grid {
+  display: inline-flex;
+  justify-content: center;
 }
 
-.element {
-  margin: 10px;
+.box:hover {
+  cursor: pointer;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  transform: translateY(-4px);
+}
+
+.box {
+  border-radius: 0px !important;
+  width: 300px;
+  height: 300px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.image {
+  width: 100%;
+  height: 150px;
+  overflow: hidden;
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+
+.image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.title.is-5 {
+  font-size: 1.2em;
+  margin: 8px 0;
+}
+
+.subtitle {
+  font-size: 1em;
+  color: #666;
+  margin: 0;
+}
+
+.summary {
+  font-size: 0.9em;
+  color: #555;
+  margin: 8px 0;
 }
 </style>
+
 <script lang="ts">
 import { defineComponent, ref } from "vue";
 import { _ArticleService } from "@/services";
 import { type IArticle } from "@/interfaces/IArticle";
+import type { IFile } from "@/interfaces/IFile";
 
 export default defineComponent({
   emits: ["articleSelected"],
   data() {
     return {
       articles: ref<IArticle[]>([]),
+      ready: false,
     };
   },
   methods: {
+    toImage(file: IFile): string {
+      const arrayBuffer = new Uint8Array((file.content as any).data);
+      const filenameSplit = file.name.split('.');
+      const imageFormat = filenameSplit[filenameSplit.length - 1];
+      const blob = new Blob([arrayBuffer], { type: `image/${imageFormat}` });
+      return URL.createObjectURL(blob);
+    },
     async fetchArticles(): Promise<void> {
       this.articles = await _ArticleService.fetchAll();
+      for (const a of this.articles) {
+        a.image.content = this.toImage(a.image);
+      }
+      this.ready = true;
     },
   },
   created() {
