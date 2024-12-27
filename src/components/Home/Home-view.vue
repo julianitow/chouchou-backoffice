@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import GoogleSCWidget from './Widgets/GoogleSCWidget.vue';
+</script>
+
 <template>
-    <div> HOME TO COME </div>
+    <GoogleSCWidget />
 </template>
