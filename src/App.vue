@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import Login from './components/Login/Login.vue';
 import ArticleView from './components/Article/ArticleView.vue';
+import AbilityView from './components/Ability/AbilityView.vue';
 import NavBar from './components/Navbar/Navigation-bar.vue';
 import Home from './components/Home/Home-view.vue';
 
@@ -18,6 +19,8 @@ import Home from './components/Home/Home-view.vue';
       <Home v-if="currentActivity === Activity.HOME"></Home>
       <ArticleView ref="articleView" @creator-mode-enabled="creatorModeHandler"
         v-show="currentActivity === Activity.ARTICLE" />
+      <AbilityView ref="abilityView" @creator-mode-enabled="creatorModeHandler"
+        v-show="currentActivity === Activity.ABILITY" />
     </main>
 
     <div class="modal" :class="showModal ? 'is-active' : undefined">
@@ -55,6 +58,7 @@ import { defineComponent, ref } from 'vue';
 import { Activity } from './enums';
 
 const articleView = ref(null);
+const abilityView = ref(null);
 
 export default defineComponent({
   emits: ['saveWarning'],
@@ -83,13 +87,24 @@ export default defineComponent({
       return false;
     },
     async saveChangesAction() {
-      if (this.currentActivity === Activity.ARTICLE) {
-        if (articleView.value) {
-          if (!await (articleView.value as any).save()) return;
-          this.showModal = false;
-          this.creatorMode = false;
-          const awaitedAction = this.actionsStack.pop();
-          awaitedAction?.function(...awaitedAction.args);
+      switch (this.currentActivity) {
+        case Activity.ARTICLE: {
+          if (articleView.value) {
+            if (!await (articleView.value as any).save()) return;
+            this.showModal = false;
+            this.creatorMode = false;
+            const awaitedAction = this.actionsStack.pop();
+            awaitedAction?.function(...awaitedAction.args);
+          }
+        }
+        case Activity.ABILITY: {
+          if (abilityView.value) {
+            if (!await (abilityView.value as any).save()) return;
+            this.showModal = false;
+            this.creatorMode = false;
+            const awaitedAction = this.actionsStack.pop();
+            awaitedAction?.function(...awaitedAction.args);
+          }
         }
       }
     },
@@ -97,6 +112,12 @@ export default defineComponent({
       if (this.creatorMode) {
         if (articleView.value) {
           if ((articleView.value as any).editing()) {
+            this.actionsStack.push({ function: this.switchActivity, args: [activity] });
+            this.showModal = true;
+            return;
+          }
+        } else if (abilityView.value) {
+          if ((abilityView.value as any).editing()) {
             this.actionsStack.push({ function: this.switchActivity, args: [activity] });
             this.showModal = true;
             return;

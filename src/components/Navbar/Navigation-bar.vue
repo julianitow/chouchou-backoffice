@@ -25,6 +25,10 @@
                     Articles
                 </a>
 
+                <a class="navbar-item" @click="switchToActivity(ActivityEnum.ABILITY)">
+                    Compétences
+                </a>
+
                 <div class="navbar-item has-dropdown is-hoverable">
                     <a class="navbar-link">
                         Plus

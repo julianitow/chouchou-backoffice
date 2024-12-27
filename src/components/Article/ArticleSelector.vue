@@ -14,6 +14,19 @@
   </div>
 </template>
 <style scoped>
+.trash {
+  width: 40px;
+  height: 40px;
+  background: url('/trash-solid.svg') no-repeat center center;
+  background-size: contain;
+}
+
+.delete-button {
+  background: url('/trash-solid.svg') no-repeat center center;
+  border: none;
+  font-size: 1em;
+}
+
 .grid {
   display: inline-flex;
   justify-content: center;

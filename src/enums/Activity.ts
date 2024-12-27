@@ -1,5 +1,5 @@
 export enum Activity {
-    HOME = 'HOME',
-    ARTICLE = 'ARTICLE',
-    EDIT = 'EDIT',
+  HOME = "HOME",
+  ARTICLE = "ARTICLE",
+  ABILITY = "ABILITY",
 }

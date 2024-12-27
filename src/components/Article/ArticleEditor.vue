@@ -152,7 +152,6 @@ export default defineComponent({
           this.article.image.content = Array.from(arr);
         }
         if (this.editMode) {
-          console.log(this.article)
           _ArticleService.update(this.article);
           return true;
         }
