@@ -5,7 +5,7 @@
                 <img :src="a.imageBlob as string" alt="Illustration" />
             </div>
             <p class="title is-5">{{ a.name }}</p>
-            <p class="summary">{{ a.content }}</p>
+            <p class="content">{{ a.content }}</p>
             <p class="subtitle">{{ a.updatedAt?.toString() }}</p>
         </div>
     </div>
@@ -73,10 +73,15 @@
     margin: 0;
 }
 
-.summary {
+.content {
     font-size: 0.9em;
     color: #555;
     margin: 8px 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
 }
 </style>
 
