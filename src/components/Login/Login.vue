@@ -99,6 +99,12 @@ a {
   margin-bottom: 20px;
   display: block;
 }
+
+@media (max-width: 768px) {
+  .form {
+    width: 100%;
+  }
+}
 </style>
 
 <script lang="ts">
