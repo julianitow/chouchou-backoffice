@@ -26,8 +26,7 @@
     <label for="title">Nom</label>
     <input @change="edited = true" id="title" class="input form-elem" v-model="ability.name"
       placeholder="Nom de la compétence" />
-    <QuillEditor @update:content="edited = true" v-model:content="ability.content" content-type="html" theme="snow"
-      toolbar="full" />
+    <div id="editor"></div>
     <div class="buttons">
       <label for="abilityImageInput" class="button">
         <a v-if="ability.image.name.length > 0"> {{ ability.image.name }}</a>
@@ -59,10 +58,12 @@
 </style>
 <script lang="ts">
 import type { IAbility } from "@/interfaces/IAbility";
-import { defineComponent } from "vue";
-import { QuillEditor } from "@vueup/vue-quill";
-import "@vueup/vue-quill/dist/vue-quill.snow.css";
+import { defineComponent, markRaw, ref } from "vue";
 import { _AbilityService } from "@/services";
+import Quill, { Delta, type QuillOptions } from 'quill';
+import "@/assets/quill-snow.css";
+
+const quillRef = ref<Quill | null>(null);
 
 /**
  * TODO:
@@ -74,9 +75,6 @@ export default defineComponent({
   emits: ["closed"],
   props: {
     abilityToEdit: Object,
-  },
-  components: {
-    QuillEditor,
   },
   data() {
     let file: File = {} as File;
@@ -120,8 +118,65 @@ export default defineComponent({
         this.ability = this.abilityToEdit as IAbility;
       }
     }
+    this.createQuilleEditor();
   },
   methods: {
+    htmlToDelta(html: string): Delta {
+      const div = document.createElement('div');
+      div.setAttribute('id', 'htmlToDelta');
+      div.innerHTML = `<div id="quillEditor" style="display:none">${html}</div>`;
+      document.body.appendChild(div);
+      const quill = new Quill('#quillEditor', {
+        theme: 'snow',
+      });
+      const delta = quill.getContents();
+      document.getElementById('htmlToDelta')!.remove();
+      return delta;
+    },
+    createQuilleEditor(): void {
+      const editorContainer = document.getElementById('editor')
+      if (editorContainer === null) {
+        console.error('Editor container undefined');
+        return;
+      }
+      const toolbarOptions = [
+        ['bold', 'italic', 'underline', 'strike'],        // toggled buttons
+        ['blockquote', 'code-block'],
+        ['link', 'image', 'video', 'formula'],
+
+        [{ 'header': 1 }, { 'header': 2 }],               // custom button values
+        [{ 'list': 'ordered' }, { 'list': 'bullet' }, { 'list': 'check' }],
+        [{ 'script': 'sub' }, { 'script': 'super' }],      // superscript/subscript
+        [{ 'indent': '-1' }, { 'indent': '+1' }],          // outdent/indent
+        [{ 'direction': 'rtl' }],                         // text direction
+
+        [{ 'size': ['small', false, 'large', 'huge'] }],  // custom dropdown
+        [{ 'header': [1, 2, 3, 4, 5, 6, false] }],
+
+        [{ 'color': [] }, { 'background': [] }],          // dropdown with defaults from theme
+        [{ 'font': [] }],
+        [{ 'align': [] }],
+
+        ['clean']                                         // remove formatting button
+      ];
+
+      const options: QuillOptions = {
+        modules: {
+          toolbar: toolbarOptions,
+        },
+        placeholder: 'Contenu de l\'article',
+        theme: 'snow',
+      }
+      quillRef.value = markRaw(new Quill(editorContainer, options));
+      const delta = this.htmlToDelta(this.ability.content);
+      quillRef.value.setContents(delta);
+      quillRef.value.on('text-change', (delta, oldDelta) => {
+        if (delta !== oldDelta) {
+          this.ability.content = quillRef.value!.getSemanticHTML(0);
+          this.edited = true;
+        }
+      })
+    },
     validateAbility(): boolean {
       return (
         this.ability.name !== "" &&
