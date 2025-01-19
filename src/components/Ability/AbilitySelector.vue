@@ -5,7 +5,6 @@
                 <img :src="a.imageBlob as string" alt="Illustration" />
             </div>
             <p class="title is-5">{{ a.name }}</p>
-            <p class="content">{{ a.content }}</p>
             <p class="subtitle">{{ a.updatedAt?.toString() }}</p>
         </div>
     </div>
