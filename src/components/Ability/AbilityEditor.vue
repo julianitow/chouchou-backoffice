@@ -164,7 +164,7 @@ export default defineComponent({
         modules: {
           toolbar: toolbarOptions,
         },
-        placeholder: 'Contenu de l\'article',
+        placeholder: 'Contenu de la compétence',
         theme: 'snow',
       }
       quillRef.value = markRaw(new Quill(editorContainer, options));
