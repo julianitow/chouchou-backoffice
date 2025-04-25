@@ -53,6 +53,19 @@ class ArticleService {
       return [];
     }
   }
+
+  async delete(id: string): Promise<void> {
+    const url = `${this.basePath}${this.path}/delete/${id}`;
+    try {
+      await axios.delete<void>(url, {
+        headers: {
+          Authorization: `bearer ${localStorage.getItem("token")}`,
+        },
+      });
+    } catch (err) {
+      console.error(err);
+    }
+  }
 }
 
 export const _ArticleService = new ArticleService();

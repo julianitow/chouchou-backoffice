@@ -1,8 +1,10 @@
 <template>
   <div class="view-name">
-    <div class="buttons">
-      <button class="button is-danger form-elem" @click="$emit('closed')">
-        CLOSE WITHOUT SAVING
+    <div class="header">
+      <h2 class="editor-title">Ability Editor</h2>
+      <button class="button is-danger close-button" @click="$emit('closed')">
+        <span class="close-icon"></span>
+        <span>CLOSE WITHOUT SAVING</span>
       </button>
     </div>
   </div>
@@ -44,16 +46,200 @@
   </div>
 </template>
 <style scoped>
-.view-name {
-  margin-bottom: 20px;
+:deep(body) {
+  background-color: #E5DED6;
 }
 
-.form-elem {
-  margin: 10px;
+:deep(.ql-editor) {
+  min-height: 300px;
+  padding: 1rem;
+  background: #FFFFFF;
+  border: 1px solid #D6CEC7;
+  font-size: 1rem;
+}
+
+:deep(.ql-editor):focus {
+  border-color: #B8AFA8;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(214, 206, 199, 0.2);
+}
+
+.view-name {
+  margin-bottom: 2rem;
+  padding: 1rem 2rem;
+  background: #F3EEE8;
+  border-bottom: 1px solid #D6CEC7;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.editor-title {
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: #363636;
+  margin: 0;
+}
+
+.close-button {
+  font-size: 0.8rem;
+  padding: 0.5rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.close-icon {
+  position: relative;
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+}
+
+.close-icon::before,
+.close-icon::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background-color: currentColor;
+}
+
+.close-icon::before {
+  transform: rotate(45deg);
+}
+
+.close-icon::after {
+  transform: rotate(-45deg);
+}
+
+/* Optional hover effect for the icon */
+.close-button:hover .close-icon::before,
+.close-button:hover .close-icon::after {
+  background-color: rgba(255, 255, 255, 0.9);
+}
+
+.view-name {
+  margin-bottom: 2rem;
+}
+
+.form {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 2rem;
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.form label {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: #363636;
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+.form .input {
+  width: 100%;
+  padding: 0.75rem;
+  border: 2px solid #e0e0e0;
+  border-radius: 4px;
+  transition: border-color 0.2s ease;
+  margin-bottom: 1.5rem;
+  font-size: 1rem;
+  background: #fff;
+}
+
+.form .input:focus {
+  outline: none;
+  border-color: #3273dc;
+  box-shadow: 0 2px 4px rgba(50, 115, 220, 0.1);
+}
+
+.button {
+  padding: 0.75rem 1.5rem;
+  border: none;
+  border-radius: 4px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.button.is-primary {
+  background: #3273dc;
+  color: white;
+}
+
+.button.is-primary:hover {
+  background: #2366d1;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(50, 115, 220, 0.2);
+}
+
+.button.is-danger {
+  background: #ff3860;
+  color: white;
+}
+
+.button.is-danger:hover {
+  background: #ff1443;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(255, 56, 96, 0.2);
+}
+
+.button:not(.is-primary):not(.is-danger) {
+  background: #f5f5f5;
+  color: #363636;
+}
+
+.button:not(.is-primary):not(.is-danger):hover {
+  background: #e8e8e8;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .modal-card {
-  width: 100%;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.modal-card-head {
+  background: #fff;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.modal-card-body {
+  padding: 2rem;
+}
+
+.modal-card-foot {
+  background: #fff;
+  border-top: 1px solid #e0e0e0;
+}
+
+#editor {
+  margin-bottom: 1.5rem;
+  border: 2px solid black;
+  border-radius: 4px;
+}
+
+.ql-toolbar {
+  border: none !important;
+  border-bottom: 1px solid #e0e0e0 !important;
+}
+
+.ql-container {
+  border: none !important;
+  font-size: 1rem !important;
 }
 </style>
 <script lang="ts">
