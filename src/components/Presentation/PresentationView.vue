@@ -2,8 +2,8 @@
     <div class="presentation-view">
       <div v-if="!creatorMode" class="presentation-controls">
         <div class="header">
-          <h2 class="title">Presentation</h2>
-          <button class="button" @click="switchToCreatorMode(true)">Edit presentation</button>
+          <h2 class="title">Présentation</h2>
+          <button class="create-button" @click="switchToCreatorMode(true)">Editer la presentation</button>
         </div>
       </div>
       <PresentationEditor @closed="switchToCreatorMode(false)" :ref="(e) => { editor = e }" :presentation-to-edit="presentationToEdit"
