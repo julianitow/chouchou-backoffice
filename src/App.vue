@@ -4,6 +4,7 @@ import ArticleView from './components/Article/ArticleView.vue';
 import AbilityView from './components/Ability/AbilityView.vue';
 import NavBar from './components/Navbar/Navigation-bar.vue';
 import Home from './components/Home/Home-view.vue';
+import PresentationView from './components/Presentation/PresentationView.vue';
 
 </script>
 
@@ -21,6 +22,8 @@ import Home from './components/Home/Home-view.vue';
         v-show="currentActivity === Activity.ARTICLE" />
       <AbilityView ref="abilityView" @creator-mode-enabled="creatorModeHandler"
         v-show="currentActivity === Activity.ABILITY" />
+      <PresentationView ref="presentationView" @creator-mode-enabled="creatorModeHandler"
+        v-show="currentActivity === Activity.PRESENTATION" />        
     </main>
 
     <div class="modal" :class="showModal ? 'is-active' : undefined">
@@ -59,6 +62,7 @@ import { Activity } from './enums';
 
 const articleView = ref(null);
 const abilityView = ref(null);
+const presentationView = ref(null);
 
 export default defineComponent({
   emits: ['saveWarning'],
@@ -106,6 +110,15 @@ export default defineComponent({
             awaitedAction?.function(...awaitedAction.args);
           }
         }
+        case Activity.PRESENTATION: {
+          if (presentationView.value) {
+            if (!await (presentationView.value as any).save()) return;
+            this.showModal = false;
+            this.creatorMode = false;
+            const awaitedAction = this.actionsStack.pop();
+            awaitedAction?.function(...awaitedAction.args);
+          }
+        }
       }
     },
     switchActivity(activity: Activity): void {
@@ -118,6 +131,12 @@ export default defineComponent({
           }
         } else if (abilityView.value) {
           if ((abilityView.value as any).editing()) {
+            this.actionsStack.push({ function: this.switchActivity, args: [activity] });
+            this.showModal = true;
+            return;
+          }
+        } else if (presentationView.value) {
+          if ((presentationView.value as any).editing()) {
             this.actionsStack.push({ function: this.switchActivity, args: [activity] });
             this.showModal = true;
             return;

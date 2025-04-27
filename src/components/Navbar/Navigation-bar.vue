@@ -21,15 +21,19 @@
                     Accueil
                 </a>
 
-                <a class="navbar-item" @click="switchToActivity(ActivityEnum.ARTICLE)">
-                    Articles
+                <a class="navbar-item" @click="switchToActivity(ActivityEnum.PRESENTATION)">
+                    Présentation
                 </a>
 
                 <a class="navbar-item" @click="switchToActivity(ActivityEnum.ABILITY)">
                     Compétences
                 </a>
 
-                <div class="navbar-item has-dropdown is-hoverable">
+                <a class="navbar-item" @click="switchToActivity(ActivityEnum.ARTICLE)">
+                    Articles
+                </a>
+
+                <!--<div class="navbar-item has-dropdown is-hoverable">
                     <a class="navbar-link">
                         Plus
                     </a>
@@ -46,7 +50,7 @@
                             TEMPORAIRE
                         </a>
                     </div>
-                </div>
+                </div>-->
             </div>
 
             <div class="navbar-end">
