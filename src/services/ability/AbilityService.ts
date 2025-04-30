@@ -10,31 +10,37 @@ class AbilityService {
 
   async fetchAll(): Promise<IAbility[]> {
     const url = `${this.basePath}${this.path}/all`;
-    try {
-      return (
-        await axios.get<IAbility[]>(url, {
-          headers: {
-            "content-type": "application/json",
-          },
-        })
-      ).data;
-    } catch (err) {
-      throw err;
-    }
+    return (
+      await axios.get<IAbility[]>(url, {
+        headers: {
+          "content-type": "application/json",
+        },
+      })
+    ).data;
   }
 
   async fetch(name: string): Promise<IAbility> {
     const url = `${this.basePath}${this.path}/${name}`;
+    return (
+      await axios.get<IAbility>(url, {
+        headers: {
+          "content-type": "application/json",
+        },
+      })
+    ).data;
+  }
+
+  async reorder(abilities: IAbility[]): Promise<void> {
+    const url = `${this.basePath}${this.path}/reorder`;
     try {
-      return (
-        await axios.get<IAbility>(url, {
-          headers: {
-            "content-type": "application/json",
-          },
-        })
-      ).data;
+      await axios.patch<IAbility[]>(url, abilities, {
+        headers: {
+          Authorization: `bearer ${localStorage.getItem("token")}`,
+          "content-type": "application/json",
+        },
+      });
     } catch (err) {
-      throw err;
+      console.error(err);
     }
   }
 

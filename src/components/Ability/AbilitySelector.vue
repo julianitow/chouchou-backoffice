@@ -1,19 +1,42 @@
 <template>
-  <div class="grid" v-if="ready">
-    <div class="box" v-for="a in abilities" :key="a.id" @click="$emit('abilitySelected', a)">
-      <div class="image">
-        <img :src="a.imageBlob as string" alt="Illustration" />
+  <div
+    class="grid"
+    v-if="ready"
+    @drop="onDrop($event)"
+    @dragover.prevent
+    @dragenter.prevent
+  >
+    <div
+      :id="`box-${a.id}`"
+      class="box" 
+      v-for="a in abilities" :key="a.id"
+      @dragstart="onDrag($event, a)"
+      @dragover="onDragOver($event)"
+      @dragexit="onDragExit($event)"
+      @dragleave="onDragExit($event)"
+      draggable="true"
+    >
+      <div>
+        <div class="image">
+          <img :src="a.imageBlob as string" alt="Illustration" />
+        </div>
+        <p class="title is-5">{{ a.name }}</p>
+        <p class="subtitle">{{ a.updatedAt?.toString() }}</p>
       </div>
-      <p class="title is-5">{{ a.name }}</p>
-      <p class="subtitle">{{ a.updatedAt?.toString() }}</p>
-      <button class="delete-button" @click.stop="openDeleteModal(a)">
-        <span class="trash-icon"></span>
-        Delete
-      </button>
+      <div class="actions">
+        <button class="button view-selected" @click="$emit('abilitySelected', a)">
+          <span class="eye-icon"></span>
+          Consulter
+        </button>
+        <button class="button delete-selected" @click.stop="openDeleteModal(a)">
+          <span class="trash-icon"></span>
+          Supprimer
+        </button>
+      </div>
     </div>
   </div>
   <div v-else>
-    LOADING...
+    CHARGEMENT...
   </div>
   <!-- Confirmation Modal -->
   <div class="modal" :class="{ 'is-active': showDeleteModal }">
@@ -49,28 +72,19 @@
   /* Add this for spacing between cards */
 }
 
-.box-content {
-  cursor: pointer;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
+.actions {
   width: 100%;
-  /* Add this */
-  margin-bottom: 40px;
-  /* Add space for delete button */
+  margin-top: calc(5% - 1px);
 }
 
-.delete-button {
-  position: absolute;
-  /* Change to absolute */
+.button {
+  margin: 10px;
   bottom: 16px;
   /* Position from bottom */
   left: 50%;
   /* Center horizontally */
   transform: translateX(-50%);
   /* Center horizontally */
-  background-color: #ff3860;
-  color: white;
   border: none;
   padding: 8px 16px;
   border-radius: 4px;
@@ -81,7 +95,25 @@
   font-size: 0.9em;
   transition: background-color 0.3s ease;
   width: calc(100% - 32px);
-  /* Make button width match content width */
+
+  &:hover {
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  }
+
+  &:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+}
+
+.view-selected {
+  background-color: #1976d2;
+  color: white;
+}
+
+.delete-selected {
+  background-color: #ff3860;
+  color: white;
 }
 
 .trash {
@@ -97,13 +129,8 @@
   justify-content: center;
 }
 
-.box:hover {
-  cursor: pointer;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-  transform: translateY(-4px);
-}
-
 .image {
+  user-select: none;
   width: 100%;
   height: 150px;
   overflow: hidden;
@@ -169,7 +196,6 @@ export default defineComponent({
       this.selectedAbillity = article;
       this.showDeleteModal = true;
     },
-
     closeDeleteModal(): void {
       this.showDeleteModal = false;
       this.selectedAbillity = null;
@@ -180,6 +206,9 @@ export default defineComponent({
       const imageFormat = filenameSplit[filenameSplit.length - 1];
       const blob = new Blob([arrayBuffer], { type: `image/${imageFormat}` });
       return URL.createObjectURL(blob);
+    },
+    async reorderAbilities(): Promise<void> {
+      await _AbilityService.reorder(this.abilities);
     },
     async fetchAbilities(): Promise<void> {
       this.abilities = await _AbilityService.fetchAll();
@@ -197,6 +226,80 @@ export default defineComponent({
         }
       }
     },
+    onDrag(evt: DragEvent, item: IAbility): void {
+      if (
+        (evt.dataTransfer !== null) &&
+        (item.id !== undefined)
+      ) {
+        evt.dataTransfer.dropEffect = 'move'
+        evt.dataTransfer.effectAllowed = 'move'
+        evt.dataTransfer.setData('sourceid', item.id);
+
+        const box = document.getElementById(`box-${item.id}`);
+        if (box !== null) {
+          evt.dataTransfer.setDragImage(box, box.clientWidth / 2, box.clientHeight / 2);
+        }
+      }
+    },
+    onDragOver(evt: DragEvent): void {
+      const target = evt.target as HTMLElement | null;
+      if (target != null) {
+        const boxItemId = this.getTargetItemId(target);
+        if (boxItemId !== undefined) {
+          const boxId = `box-${boxItemId}`;
+          const box = document.getElementById(boxId);
+          if (box !== null) {
+            box.style.border = 'dashed red';
+          }
+        }
+      }
+    },
+    onDrop(evt: DragEvent): void {
+      this.ready = false;
+      const sourceId = evt.dataTransfer?.getData('sourceid')
+      const targetId = this.getTargetItemId(evt.target as HTMLElement);
+      if (
+        (sourceId !== undefined) &&
+        (targetId !== undefined)
+      ) {
+        const sourceIdx = this.abilities.findIndex((item) => item.id === sourceId);
+        const targetIdx = this.abilities.findIndex((item) => item.id === targetId);
+        
+        if (sourceIdx !== targetIdx) {
+          const targetItem = this.abilities[targetIdx];
+          this.abilities[targetIdx] = this.abilities[sourceIdx];
+          this.abilities[sourceIdx] = targetItem;
+          
+          this.reorderAbilities();
+        }
+      }
+      this.getTargetedBox(evt.target as HTMLElement).style.border = 'none';
+      this.ready = true;
+    },
+    onDragExit(evt: DragEvent): void {
+      this.getTargetedBox(evt.target as HTMLElement).style.border = 'none';
+    },
+    getTargetedBox(target: HTMLElement): HTMLElement {
+      const id = `box-${this.getTargetItemId(target)}`;
+      const element = document.getElementById(id);
+      if (element === null) {
+        throw new Error('Targeted box is undefined');
+      }
+      return element;
+    },
+    getTargetItemId(target: HTMLElement): string | undefined {
+      const parentElement = target.parentElement;
+      if (parentElement !== null) {
+        if (
+          (parentElement?.id !== undefined) &&
+          (parentElement?.id.indexOf('box-') !== -1)
+        ) {
+          return parentElement.id.split('-')[1];
+        } else {
+          return this.getTargetItemId(parentElement);
+        }
+      }
+    }
   },
   created() {
     this.fetchAbilities();
