@@ -391,7 +391,7 @@
           }
           this.editMode = true;
           const res = await _PresentationService.updateOrCreate(this.presentation);
-          res !== undefined ? (this.presentation.id = res.id) : undefined;
+          res !== undefined ? (this.presentation.id = (res as any).id) : undefined;
           this.editMode = false;
           this.imageUploaded = false;
           return true;
