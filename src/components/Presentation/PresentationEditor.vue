@@ -15,7 +15,9 @@
           <p class="modal-card-title">Preview de la présentation</p>
           <button class="delete" aria-label="close" @click="showPreview = false"></button>
         </header>
-        <section class="modal-card-body" v-html="presentation.content"></section>
+        <section class="modal-card-body">
+          <iframe width="90%" height="90%" :src="`http://localhost:5174/?preview=${encodeURIComponent(JSON.stringify(presentation))}#presentation`"></iframe>
+        </section>
         <footer class="modal-card-foot">
           <div class="buttons">
             <button class="button is-success">Save changes</button>
@@ -213,6 +215,10 @@
   .modal-card {
     border-radius: 8px;
     overflow: hidden;
+    width: 90vw;
+    height: 90vh;
+    max-width: 90vw;
+    max-height: 90vh;
   }
   
   .modal-card-head {
@@ -222,6 +228,17 @@
   
   .modal-card-body {
     padding: 2rem;
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-card-body iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
   }
   
   .modal-card-foot {
