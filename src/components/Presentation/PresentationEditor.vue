@@ -16,7 +16,12 @@
           <button class="delete" aria-label="close" @click="showPreview = false"></button>
         </header>
         <section class="modal-card-body">
-          <iframe width="90%" height="90%" :src="`http://localhost:5174/?preview=${encodeURIComponent(JSON.stringify(presentation))}#presentation`"></iframe>
+          <iframe 
+            ref="previewIframe"
+            width="90%" 
+            height="90%" 
+            src="http://localhost:5174/#presentation">
+          </iframe>
         </section>
         <footer class="modal-card-foot">
           <div class="buttons">
@@ -29,7 +34,7 @@
     <div class="form">
       <label for="title">Titre</label>
       <input @change="edited = true" id="title" class="input form-elem" v-model="presentation.title"
-        placeholder="ex: 'Maître Jager'" />
+        placeholder="ex: 'Maître Vitte'" />
       <label for="quote">Légende</label>
       <input @change="edited = true" id="quote" class="input form-elem" v-model="presentation.quote"
         placeholder="ex: 'Je suis le meilleur avocat ed Paris (juste après Laurène bien sûr)'" />
@@ -43,7 +48,7 @@
           edited = true;
         imageUploaded = true;
         " id="presentationImageInput" hidden />
-        <button class="button form-elem" @click="showPreview = true">
+        <button class="button form-elem" @click="showPreviewModal">
           Show preview
         </button>
         <button class="button is-primary form-elem" @click="save">Save</button>
@@ -379,10 +384,8 @@
         const delta = this.htmlToDelta(this.presentation.content);
         quillRef.value.setContents(delta);
         quillRef.value.on('text-change', (delta, oldDelta) => {
-          if (delta !== oldDelta) {
-            this.presentation.content = quillRef.value!.getSemanticHTML(0);
-            this.edited = true;
-          }
+          this.presentation.content = quillRef.value!.getSemanticHTML(0);
+          this.edited = true;
         })
       },
       validate(): boolean {
@@ -414,6 +417,15 @@
           return true;
         }
         return false;
+      },
+      showPreviewModal() {
+        this.showPreview = true;
+        this.$nextTick(() => {
+          const iframeEl = this.$refs.previewIframe as HTMLIFrameElement | undefined;
+          if (iframeEl && iframeEl.contentWindow) {
+            iframeEl.contentWindow.postMessage(JSON.parse(JSON.stringify(this.presentation)), "*");
+          }
+        });
       },
     },
   });
