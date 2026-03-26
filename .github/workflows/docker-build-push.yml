@@ -1,6 +1,6 @@
 name: Build and Push to Docker Hub and GHCR
 env:
-  PROJECT_NAME: jager-backoffice
+  PROJECT_NAME: chouchou-backoffice
 on:
   push:
     branches:

@@ -15,7 +15,14 @@
           <p class="modal-card-title">Preview de la présentation</p>
           <button class="delete" aria-label="close" @click="showPreview = false"></button>
         </header>
-        <section class="modal-card-body" v-html="presentation.content"></section>
+        <section class="modal-card-body">
+          <iframe 
+            ref="previewIframe"
+            width="90%" 
+            height="90%" 
+            src="http://localhost:5174/#presentation">
+          </iframe>
+        </section>
         <footer class="modal-card-foot">
           <div class="buttons">
             <button class="button is-success">Save changes</button>
@@ -27,7 +34,7 @@
     <div class="form">
       <label for="title">Titre</label>
       <input @change="edited = true" id="title" class="input form-elem" v-model="presentation.title"
-        placeholder="ex: 'Maître Jager'" />
+        placeholder="ex: 'Maître Vitte'" />
       <label for="quote">Légende</label>
       <input @change="edited = true" id="quote" class="input form-elem" v-model="presentation.quote"
         placeholder="ex: 'Je suis le meilleur avocat ed Paris (juste après Laurène bien sûr)'" />
@@ -41,7 +48,7 @@
           edited = true;
         imageUploaded = true;
         " id="presentationImageInput" hidden />
-        <button class="button form-elem" @click="showPreview = true">
+        <button class="button form-elem" @click="showPreviewModal">
           Show preview
         </button>
         <button class="button is-primary form-elem" @click="save">Save</button>
@@ -213,6 +220,10 @@
   .modal-card {
     border-radius: 8px;
     overflow: hidden;
+    width: 90vw;
+    height: 90vh;
+    max-width: 90vw;
+    max-height: 90vh;
   }
   
   .modal-card-head {
@@ -222,6 +233,17 @@
   
   .modal-card-body {
     padding: 2rem;
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-card-body iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
   }
   
   .modal-card-foot {
@@ -362,10 +384,8 @@
         const delta = this.htmlToDelta(this.presentation.content);
         quillRef.value.setContents(delta);
         quillRef.value.on('text-change', (delta, oldDelta) => {
-          if (delta !== oldDelta) {
-            this.presentation.content = quillRef.value!.getSemanticHTML(0);
-            this.edited = true;
-          }
+          this.presentation.content = quillRef.value!.getSemanticHTML(0);
+          this.edited = true;
         })
       },
       validate(): boolean {
@@ -397,6 +417,15 @@
           return true;
         }
         return false;
+      },
+      showPreviewModal() {
+        this.showPreview = true;
+        this.$nextTick(() => {
+          const iframeEl = this.$refs.previewIframe as HTMLIFrameElement | undefined;
+          if (iframeEl && iframeEl.contentWindow) {
+            iframeEl.contentWindow.postMessage(JSON.parse(JSON.stringify(this.presentation)), "*");
+          }
+        });
       },
     },
   });
